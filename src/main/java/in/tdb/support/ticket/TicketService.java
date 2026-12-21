@@ -5,7 +5,6 @@ import in.tdb.support.category.CategoryRepository;
 import in.tdb.support.common.ApiException;
 import java.time.Clock;
 import java.time.ZoneId;
-import java.util.Locale;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +26,7 @@ public class TicketService {
     @Transactional
     public TicketResponse create(CreateTicketRequest request) {
         Category category = activeCategory(request.categoryId());
-        Ticket ticket = new Ticket(request.employeeName().trim(), normaliseEmail(request.employeeEmail()), category,
+        Ticket ticket = new Ticket(request.employeeName().trim(), request.employeeEmail(), category,
                 request.subject().trim(), request.description().trim(), request.priority(), clock.instant());
         return TicketResponse.from(tickets.save(ticket), businessZone);
     }
@@ -36,10 +35,6 @@ public class TicketService {
     public TicketResponse get(Long id) {
         Ticket ticket = tickets.findById(id).orElseThrow(() -> ApiException.notFound("Ticket", id));
         return TicketResponse.from(ticket, businessZone);
-    }
-
-    static String normaliseEmail(String email) {
-        return email.trim().toLowerCase(Locale.ROOT);
     }
 
     private Category activeCategory(Long categoryId) {

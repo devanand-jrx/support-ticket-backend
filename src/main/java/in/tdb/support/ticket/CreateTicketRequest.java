@@ -12,4 +12,8 @@ public record CreateTicketRequest(
         @NotBlank @Size(max = 200) String subject,
         @NotBlank @Size(max = 5000) String description,
         @NotNull Priority priority) {
+
+    public CreateTicketRequest {
+        employeeEmail = EmployeeEmail.normalise(employeeEmail);
+    }
 }
