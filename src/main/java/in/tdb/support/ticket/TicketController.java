@@ -20,9 +20,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class TicketController {
 
     private final TicketService service;
+    private final TicketAssignment assignment;
 
-    public TicketController(TicketService service) {
+    public TicketController(TicketService service, TicketAssignment assignment) {
         this.service = service;
+        this.assignment = assignment;
+    }
+
+    @PostMapping("/{id}/assign")
+    public TicketResponse assign(@PathVariable Long id, @Valid @RequestBody AssignTicketRequest request) {
+        return assignment.assign(id, request.agentId());
     }
 
     @PostMapping

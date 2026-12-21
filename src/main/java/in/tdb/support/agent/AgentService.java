@@ -15,22 +15,27 @@ public class AgentService {
 
     @Transactional
     public AgentResponse create(AgentRequest request) {
-        return AgentResponse.from(agents.save(new Agent(request.name().trim(), request.activeOrDefault())));
+        Agent agent = new Agent(request.name().trim(), request.activeOrDefault(),
+                request.maxActiveTicketsOr(Agent.DEFAULT_MAX_ACTIVE_TICKETS));
+        return AgentResponse.from(agents.save(agent), 0);
     }
 
     @Transactional
     public AgentResponse update(Long id, AgentRequest request) {
-        Agent agent = find(id);
-        agent.update(request.name().trim(), request.activeOrDefault());
-        return AgentResponse.from(agent);
+        Agent agent = agents.lockById(id).orElseThrow(() -> ApiException.notFound("Agent", id));
+        long inProgress = agents.countInProgressTickets(id);
+        int maxActiveTickets = request.maxActiveTicketsOr(agent.getMaxActiveTickets());
+        if (maxActiveTickets < inProgress) {
+            throw ApiException.conflict("CAPACITY_BELOW_CURRENT_LOAD", "Agent " + id + " has " + inProgress
+                    + " tickets in progress; maxActiveTickets cannot be lower than that");
+        }
+        agent.update(request.name().trim(), request.activeOrDefault(), maxActiveTickets);
+        return AgentResponse.from(agent, inProgress);
     }
 
     @Transactional(readOnly = true)
     public AgentResponse get(Long id) {
-        return AgentResponse.from(find(id));
-    }
-
-    private Agent find(Long id) {
-        return agents.findById(id).orElseThrow(() -> ApiException.notFound("Agent", id));
+        Agent agent = agents.findById(id).orElseThrow(() -> ApiException.notFound("Agent", id));
+        return AgentResponse.from(agent, agents.countInProgressTickets(id));
     }
 }
