@@ -31,6 +31,15 @@ class SlaReportTest extends IntegrationTest {
     }
 
     @Test
+    void resolutionAtExactlyMidnightIstBelongsOnlyToTheNewDay() {
+        resolvedTicket("LOW", "2027-06-10T20:00:00+05:30", "2027-06-10T23:59:59.999999+05:30");
+        resolvedTicket("LOW", "2027-06-10T20:00:00+05:30", "2027-06-11T00:00:00+05:30");
+
+        assertThat(report("2027-06-10").get("totalResolved").asLong()).isEqualTo(1);
+        assertThat(report("2027-06-11").get("totalResolved").asLong()).isEqualTo(1);
+    }
+
+    @Test
     void totalsReconcileWithPriorityBreakdownAndAverageIsWholeMinutes() {
         resolvedTicket("HIGH", "2027-04-01T09:00:00+05:30", "2027-04-01T10:00:00+05:30");
         resolvedTicket("HIGH", "2027-04-01T09:00:00+05:30", "2027-04-01T11:30:00+05:30");
