@@ -5,6 +5,8 @@ import in.tdb.support.support.IntegrationTest;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -67,12 +69,23 @@ class CreateTicketTest extends IntegrationTest {
     }
 
     @Test
-    void unknownPriorityIsRejectedInTheSameErrorFormat() {
+    void unknownPriorityIsRejectedAsAFieldErrorListingAllowedValues() {
         ResponseEntity<JsonNode> rejected = createTicket(createCategory(true), "URGENT");
 
         assertStatus(rejected, HttpStatus.BAD_REQUEST);
+        assertThat(rejected.getBody().get("code").asText()).isEqualTo("VALIDATION_FAILED");
+        assertThat(rejected.getBody().get("fieldErrors").get(0).get("field").asText()).isEqualTo("priority");
+        assertThat(rejected.getBody().get("fieldErrors").get(0).get("message").asText())
+                .isEqualTo("must be one of LOW, MEDIUM, HIGH");
+    }
+
+    @Test
+    void unreadableJsonIsStillMalformedRequest() {
+        ResponseEntity<JsonNode> rejected = http.exchange(RequestEntity.post("/api/tickets")
+                .contentType(MediaType.APPLICATION_JSON).body("{\"priority\":"), JsonNode.class);
+
+        assertStatus(rejected, HttpStatus.BAD_REQUEST);
         assertThat(rejected.getBody().get("code").asText()).isEqualTo("MALFORMED_REQUEST");
-        assertThat(rejected.getBody().get("path").asText()).isEqualTo("/api/tickets");
     }
 
     @Test
