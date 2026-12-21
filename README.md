@@ -29,6 +29,8 @@ mvn test
 | POST | `/api/tickets` | Raise a ticket (`employeeName`, `employeeEmail`, `categoryId`, `subject`, `description`, `priority` LOW/MEDIUM/HIGH); server sets `status` OPEN, `createdAt` and `resolutionDueAt` (+24/8/2 h) |
 | GET | `/api/tickets/{id}` | Get a ticket with its status and deadline |
 | POST | `/api/tickets/{id}/assign` | Assign an OPEN ticket to an active agent (`agentId`) → IN_PROGRESS; at capacity or already assigned → 409 |
+| POST | `/api/tickets/{id}/resolve` | Resolve an IN_PROGRESS ticket (`resolutionNote`); server records `resolvedAt` and the agent's capacity is freed. Same note again → 200 unchanged; different note → 409 |
+| GET | `/api/reports/sla?date=YYYY-MM-DD` | For an IST calendar date of resolution: resolved, within-target and late counts per priority, totals, and average resolution time in whole minutes |
 | GET | `/api/tickets?status=&priority=&categoryId=&assignedAgentId=&employeeEmail=&size=&cursor=` | Search tickets, highest priority first, then oldest, then id; pass `nextCursor` back as `cursor` for the next page (`size` 1–100, default 20) |
 
 ```bash
@@ -53,4 +55,4 @@ Every error response has the same JSON shape:
 | 1 | Support Tickets and Agents API | [#1](../../pull/1) |
 | 2 | Ticket Search | [#2](../../pull/2) |
 | 3 | Concurrent Agent Assignment | [#3](../../pull/3) |
-| 4 | Resolution and SLA Report | |
+| 4 | Resolution and SLA Report | [#4](../../pull/4) |
