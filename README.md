@@ -16,6 +16,25 @@ mvn spring-boot:run          # http://localhost:8080
 mvn test
 ```
 
+## API
+
+| Method | Path | What |
+|---|---|---|
+| POST | `/api/categories` | Create a category (`name`, `active`, default true) |
+| PUT | `/api/categories/{id}` | Rename or (de)activate a category |
+| GET | `/api/categories/{id}` | Get a category |
+| POST | `/api/agents` | Create an agent (`name`, `active`, default true) |
+| PUT | `/api/agents/{id}` | Rename or (de)activate an agent |
+| GET | `/api/agents/{id}` | Get an agent |
+| POST | `/api/tickets` | Raise a ticket (`employeeName`, `employeeEmail`, `categoryId`, `subject`, `description`, `priority` LOW/MEDIUM/HIGH); server sets `status` OPEN, `createdAt` and `resolutionDueAt` (+24/8/2 h) |
+| GET | `/api/tickets/{id}` | Get a ticket with its status and deadline |
+
+```bash
+curl -X POST localhost:8080/api/categories -H 'Content-Type: application/json' -d '{"name":"Hardware"}'
+curl -X POST localhost:8080/api/tickets -H 'Content-Type: application/json' \
+  -d '{"employeeName":"Asha","employeeEmail":"asha@example.com","categoryId":1,"subject":"Laptop","description":"No boot","priority":"HIGH"}'
+```
+
 ## Error format
 
 Every error response has the same JSON shape:
@@ -29,7 +48,7 @@ Every error response has the same JSON shape:
 
 | # | Problem | PR |
 |---|---------|----|
-| 1 | Support Tickets and Agents API | |
+| 1 | Support Tickets and Agents API | [#1](../../pull/1) |
 | 2 | Ticket Search | |
 | 3 | Concurrent Agent Assignment | |
 | 4 | Resolution and SLA Report | |
