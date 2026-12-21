@@ -51,6 +51,11 @@ public class Ticket {
     @Column(name = "resolution_due_at")
     private Instant resolutionDueAt;
 
+    @Column(name = "resolved_at")
+    private Instant resolvedAt;
+
+    private String resolutionNote;
+
     protected Ticket() {
     }
 
@@ -118,5 +123,13 @@ public class Ticket {
 
     public Instant getResolutionDueAt() {
         return resolutionDueAt;
+    }
+
+    public Instant getResolvedAt() {
+        return resolvedAt;
+    }
+
+    public String getResolutionNote() {
+        return resolutionNote;
     }
 }

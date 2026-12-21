@@ -21,10 +21,17 @@ public class TicketController {
 
     private final TicketService service;
     private final TicketAssignment assignment;
+    private final TicketResolution resolution;
 
-    public TicketController(TicketService service, TicketAssignment assignment) {
+    public TicketController(TicketService service, TicketAssignment assignment, TicketResolution resolution) {
         this.service = service;
         this.assignment = assignment;
+        this.resolution = resolution;
+    }
+
+    @PostMapping("/{id}/resolve")
+    public TicketResponse resolve(@PathVariable Long id, @Valid @RequestBody ResolveTicketRequest request) {
+        return resolution.resolve(id, request.resolutionNote());
     }
 
     @PostMapping("/{id}/assign")
