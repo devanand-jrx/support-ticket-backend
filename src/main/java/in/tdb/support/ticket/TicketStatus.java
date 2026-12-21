@@ -1,5 +1,7 @@
 package in.tdb.support.ticket;
 
 public enum TicketStatus {
-    OPEN
+    OPEN,
+    IN_PROGRESS,
+    RESOLVED
 }

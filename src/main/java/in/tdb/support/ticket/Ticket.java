@@ -36,6 +36,12 @@ public class Ticket {
     @Enumerated(EnumType.STRING)
     private Priority priority;
 
+    @Column(name = "priority_rank")
+    private int priorityRank;
+
+    @Column(name = "assigned_agent_id")
+    private Long assignedAgentId;
+
     @Enumerated(EnumType.STRING)
     private TicketStatus status;
 
@@ -56,6 +62,7 @@ public class Ticket {
         this.subject = subject;
         this.description = description;
         this.priority = priority;
+        this.priorityRank = priority.rank();
         this.status = TicketStatus.OPEN;
         this.createdAt = now.truncatedTo(ChronoUnit.MICROS);
         this.resolutionDueAt = createdAt.plus(priority.resolutionTarget());
@@ -87,6 +94,14 @@ public class Ticket {
 
     public Priority getPriority() {
         return priority;
+    }
+
+    public int getPriorityRank() {
+        return priorityRank;
+    }
+
+    public Long getAssignedAgentId() {
+        return assignedAgentId;
     }
 
     public TicketStatus getStatus() {
