@@ -1,4 +1,4 @@
-ALTER TABLE ticket ADD COLUMN priority_rank SMALLINT;
+ALTER TABLE ticket ADD COLUMN priority_rank INT;
 
 UPDATE ticket SET priority_rank = CASE priority WHEN 'HIGH' THEN 3 WHEN 'MEDIUM' THEN 2 ELSE 1 END;
 
