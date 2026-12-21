@@ -5,10 +5,12 @@ import in.tdb.support.support.IntegrationTest;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TicketSearchTest extends IntegrationTest {
 
@@ -110,6 +112,17 @@ class TicketSearchTest extends IntegrationTest {
         assertThat(badSize.getBody().get("code").asText()).isEqualTo("VALIDATION_FAILED");
         assertStatus(badStatus, HttpStatus.BAD_REQUEST);
         assertThat(badStatus.getBody().get("code").asText()).isEqualTo("MALFORMED_REQUEST");
+    }
+
+    @Test
+    void databaseRejectsAPriorityChangeThatLeavesTheRankBehind() {
+        long id = createTicketId(createCategory(true), "LOW");
+
+        assertThatThrownBy(() -> jdbc.update("update ticket set priority = 'HIGH' where id = ?", id))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("ck_ticket_priority_rank");
+        assertThat(jdbc.queryForObject("select priority_rank from ticket where id = ?", Integer.class, id))
+                .isEqualTo(1);
     }
 
     private List<JsonNode> allPages(String firstPage) {

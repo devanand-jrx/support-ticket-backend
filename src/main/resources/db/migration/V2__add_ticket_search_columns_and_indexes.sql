@@ -15,3 +15,8 @@ CREATE INDEX ix_ticket_category_queue ON ticket (category_id, priority_rank DESC
 CREATE INDEX ix_ticket_agent_queue ON ticket (assigned_agent_id, priority_rank DESC, created_at, id);
 
 CREATE INDEX ix_ticket_email_queue ON ticket (employee_email, priority_rank DESC, created_at, id);
+
+ALTER TABLE ticket ADD CONSTRAINT ck_ticket_priority_rank CHECK (
+    (priority = 'HIGH' AND priority_rank = 3)
+    OR (priority = 'MEDIUM' AND priority_rank = 2)
+    OR (priority = 'LOW' AND priority_rank = 1));
