@@ -68,6 +68,10 @@ public class Ticket {
         this.resolutionDueAt = createdAt.plus(priority.resolutionTarget());
     }
 
+    public boolean isInProgressWith(Long agentId) {
+        return status == TicketStatus.IN_PROGRESS && agentId.equals(assignedAgentId);
+    }
+
     public Long getId() {
         return id;
     }

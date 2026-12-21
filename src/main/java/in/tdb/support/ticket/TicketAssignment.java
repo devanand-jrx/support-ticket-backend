@@ -22,10 +22,11 @@ public class TicketAssignment {
 
     @Transactional
     public TicketResponse assign(Long ticketId, Long agentId) {
-        if (!tickets.existsById(ticketId)) {
-            throw ApiException.notFound("Ticket", ticketId);
-        }
         Agent agent = lockActiveAgent(agentId);
+        Ticket ticket = tickets.findById(ticketId).orElseThrow(() -> ApiException.notFound("Ticket", ticketId));
+        if (ticket.isInProgressWith(agentId)) {
+            return TicketResponse.from(ticket, businessZone);
+        }
         long inProgress = agents.countInProgressTickets(agentId);
         if (!agent.hasRoomFor(inProgress)) {
             throw ApiException.conflict("AGENT_AT_CAPACITY", "Agent " + agentId + " already has " + inProgress

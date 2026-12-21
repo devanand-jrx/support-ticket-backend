@@ -95,6 +95,22 @@ class TicketAssignmentTest extends IntegrationTest {
     }
 
     @Test
+    void retryingTheSameAssignmentSucceedsWithoutUsingMoreCapacity() {
+        long categoryId = createCategory(true);
+        long agentId = createAgentWithCapacity(1);
+        long ticketId = createTicketId(categoryId, "HIGH");
+        assertStatus(assign(ticketId, agentId), HttpStatus.OK);
+
+        ResponseEntity<JsonNode> retry = assign(ticketId, agentId);
+
+        assertStatus(retry, HttpStatus.OK);
+        assertThat(retry.getBody().get("assignedAgentId").asLong()).isEqualTo(agentId);
+        assertThat(get("/api/agents/" + agentId).getBody().get("activeTickets").asLong()).isEqualTo(1);
+        assertThat(assign(createTicketId(categoryId, "LOW"), agentId).getBody().get("code").asText())
+                .isEqualTo("AGENT_AT_CAPACITY");
+    }
+
+    @Test
     void inactiveUnknownAgentsAndUnknownTicketsAreRejected() {
         long ticketId = createTicketId(createCategory(true), "LOW");
 
