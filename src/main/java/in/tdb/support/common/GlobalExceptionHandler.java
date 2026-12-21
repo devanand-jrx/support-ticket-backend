@@ -1,10 +1,13 @@
 package in.tdb.support.common;
 
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -55,6 +58,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
             MissingServletRequestParameterException.class, MissingRequestHeaderException.class})
     ResponseEntity<ApiError> handleMalformed(Exception ex, HttpServletRequest req) {
+        if (ex.getCause() instanceof InvalidFormatException invalid && invalid.getTargetType().isEnum()) {
+            return build(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Request has invalid fields", req,
+                    List.of(enumFieldError(invalid)));
+        }
         String message = ex instanceof HttpMessageNotReadableException
                 ? "Request body is missing or malformed"
                 : ex.getMessage();
@@ -88,6 +95,18 @@ public class GlobalExceptionHandler {
                                            HttpServletRequest req, List<ApiError.FieldError> fields) {
         ApiError body = new ApiError(Instant.now(clock), status.value(), code, message, req.getRequestURI(), fields);
         return ResponseEntity.status(status).body(body);
+    }
+
+    private static ApiError.FieldError enumFieldError(InvalidFormatException invalid) {
+        String field = invalid.getPath().stream()
+                .map(reference -> reference.getFieldName() == null
+                        ? "[" + reference.getIndex() + "]"
+                        : reference.getFieldName())
+                .collect(Collectors.joining("."));
+        String allowed = Arrays.stream(invalid.getTargetType().getEnumConstants())
+                .map(Object::toString)
+                .collect(Collectors.joining(", "));
+        return new ApiError.FieldError(field, "must be one of " + allowed);
     }
 
     private static String lastNode(String path) {
